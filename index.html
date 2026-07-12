@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuzu</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    color: #eef2f8;
+    background: #0b1220;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(900px 620px at 18% 8%, rgba(51, 133, 245, .38), transparent 62%),
+      radial-gradient(760px 520px at 86% 92%, rgba(51, 133, 245, .20), transparent 60%),
+      linear-gradient(135deg, #14203a 0%, #0b1220 55%, #0e1730 100%);
+  }
+  main {
+    position: relative; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; padding: 28px; text-align: center;
+  }
+  .icon { width: 92px; height: 92px; }
+  h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+  .tag { font-size: 15px; color: rgba(238, 242, 248, .65); }
+  .dl {
+    display: inline-block; margin-top: 6px;
+    background: #3385f5; color: #fff; text-decoration: none;
+    font-size: 15px; font-weight: 600;
+    padding: 12px 24px; border-radius: 999px;
+    box-shadow: 0 8px 26px rgba(51, 133, 245, .35);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .dl:hover { background: #4a94f7; transform: translateY(-1px); }
+  .note { font-size: 12px; color: rgba(238, 242, 248, .45); }
+  .shot {
+    margin-top: 10px;
+    max-width: min(900px, 92vw);
+    max-height: 44vh;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main>
+  <img class="icon" src="icon.png" alt="Yuzu">
+  <h1>Yuzu</h1>
+  <p class="tag">Gestionnaire de mots de passe pour macOS. Local, chiffré, sans compte.</p>
+  <a class="dl" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg">Télécharger pour macOS</a>
+  <p class="note">macOS 26 minimum · premier lancement : clic droit puis « Ouvrir »</p>
+  <img class="shot" src="screenshot.png" alt="Capture de Yuzu">
+</main>
+</body>
+</html>
