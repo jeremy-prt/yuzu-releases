@@ -3,6 +3,8 @@
 Gestionnaire de mots de passe macOS, personnel et local-first. Le code est privé ;
 ce dépôt ne porte que les binaires.
 
+![Yuzu](screenshot.png)
+
 **Dernière version :**
 [Télécharger Yuzu.dmg](https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg)
 
