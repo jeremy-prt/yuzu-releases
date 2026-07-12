@@ -22,7 +22,9 @@ ce dépôt ne porte que les binaires.
 ## Installation
 
 1. Ouvrir le `.dmg`, glisser **Yuzu** dans **Applications**.
-2. Premier lancement : clic droit puis « Ouvrir » (app signée avec un certificat
-   local, Gatekeeper demande confirmation une seule fois).
+2. Au premier lancement, macOS bloque l'app (signée avec un certificat local,
+   inconnue d'Apple) et propose de la mettre à la corbeille. Cliquer « Terminé »,
+   puis ouvrir **Réglages Système > Confidentialité et sécurité**, descendre tout
+   en bas, cliquer **« Ouvrir quand même »** et confirmer. À faire une seule fois.
 
 macOS 26 (Tahoe) minimum.
