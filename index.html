@@ -3,63 +3,539 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yuzu</title>
+<title>Yuzu — Gestionnaire de mots de passe pour macOS</title>
+<meta name="description" content="Un gestionnaire de mots de passe natif pour macOS. Un seul fichier chiffré, sur votre Mac. Pas de compte, pas de serveur. Gratuit, macOS 26+.">
 <link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yuzu — Gestionnaire de mots de passe pour macOS">
+<meta property="og:description" content="Un seul fichier chiffré, sur votre Mac. Pas de compte, pas de serveur. Gratuit, macOS 26+.">
+<meta property="og:image" content="screenshot.png">
+<meta property="og:url" content="https://jeremy-prt.github.io/yuzu-releases/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
+  /* Même échelle et même grammaire que la page de Focus : SF Pro, encre #292524,
+     boutons r=16. Seuls le fond et le surlignage changent — ici l'agrume. */
+  :root {
+    --cream: #eef4fb;
+    --ink: #292524;
+    --mark: #cdf24d;
+    --soft: rgba(41, 37, 36, 0.05);
+    --muted-s: rgba(166, 160, 155, 0.9);
+    --muted-l: rgba(121, 113, 107, 0.9);
+    --shell: 1024px;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
+
+  html { scroll-behavior: smooth; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-    color: #eef2f8;
-    background: #0b1220;
-    overflow: hidden;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+                 "Inter Tight", system-ui, sans-serif;
+    font-weight: 700;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  .bg {
-    position: fixed; inset: 0;
+
+  img { max-width: 100%; display: block; }
+
+  a { color: inherit; text-decoration: none; }
+
+  .shell { width: 100%; max-width: var(--shell); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- en-tête ---------- */
+
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(238, 244, 251, 0.95);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(231, 229, 228, 0.05);
+    box-shadow: 0 25px 50px -12px rgba(87, 83, 77, 0.1);
+  }
+  .site-header > div {
+    max-width: 1728px; margin: 0 auto;
+    padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 24px; letter-spacing: 0.072px; }
+  .brand img { width: 40px; height: 40px; border-radius: 12px; }
+  .header-actions { display: flex; align-items: center; gap: 4px; }
+
+  /* ---------- boutons ---------- */
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 16px 20px; border-radius: 16px;
+    font-size: 18px; font-weight: 700; letter-spacing: -0.45px; line-height: 28px;
+    font-family: inherit; border: 0; cursor: pointer;
+    transition: transform .16s ease, background-color .16s ease;
+  }
+  .btn svg { width: 26px; height: 26px; flex: none; }
+  .btn-primary {
+    background: var(--ink); color: var(--cream);
+    box-shadow: 0 20px 25px -5px rgba(41, 37, 36, 0.25), 0 8px 10px -6px rgba(41, 37, 36, 0.25);
+  }
+  .btn-ghost { background: var(--soft); color: var(--ink); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-ghost:hover { background: rgba(41, 37, 36, 0.09); }
+  .btn-quiet { background: none; }
+  .btn-quiet:hover { background: var(--soft); transform: none; }
+  .btn-quiet svg { width: 22px; height: 22px; }
+  .tag {
+    background: var(--ink); color: var(--cream);
+    font-size: 14px; line-height: 20px; letter-spacing: 0.35px;
+    padding: 4px 8px; border-radius: 8px;
+  }
+
+  /* ---------- accroche ---------- */
+
+  .hero { padding-top: clamp(56px, 11vw, 192px); padding-bottom: 80px; }
+  h1 {
+    font-size: clamp(42px, 8.1vw, 96px);
+    line-height: 1; letter-spacing: -0.025em; font-weight: 700;
+    text-wrap: balance;
+  }
+  .mark { position: relative; font-weight: 900; white-space: nowrap; }
+  .mark::before {
+    content: ""; position: absolute; z-index: -1;
+    /* le bas de la barre tombe sur la ligne de base, pas sous les jambages */
+    left: -0.02em; right: -0.02em; bottom: 0.1em; height: 0.45em;
+    background: var(--mark);
+  }
+  .hero-actions {
+    margin-top: 48px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 28px;
+  }
+  .facts { display: flex; gap: 28px; }
+  .fact { line-height: 1.15; }
+  .fact span { display: block; font-size: 14px; letter-spacing: -0.154px; color: var(--muted-s); }
+  .fact strong { display: block; font-size: 18px; letter-spacing: -0.45px; color: var(--muted-l); }
+
+  /* ---------- la scène macOS ---------- */
+
+  /* .stage ne rogne rien : le menu déroulant déborde de l'écran */
+  .stage { position: relative; container-type: inline-size; }
+
+  .scene {
+    position: relative; width: 100%; aspect-ratio: 2 / 1;
+    container-type: size;
+    border-radius: 28px; overflow: hidden;
+    /* bleu franc, plus clair et plus cyan que le fond d'écran de Focus :
+       la fenêtre de Yuzu est violet nuit, elle ressort dessus */
     background:
-      radial-gradient(900px 620px at 18% 8%, rgba(51, 133, 245, .38), transparent 62%),
-      radial-gradient(760px 520px at 86% 92%, rgba(51, 133, 245, .20), transparent 60%),
-      linear-gradient(135deg, #14203a 0%, #0b1220 55%, #0e1730 100%);
+      radial-gradient(60cqw 70cqh at 12% 8%, #38bdf8 0%, transparent 58%),
+      radial-gradient(55cqw 65cqh at 88% 16%, #2f6fe4 0%, transparent 55%),
+      radial-gradient(70cqw 60cqh at 72% 100%, #06b6d4 0%, transparent 62%),
+      linear-gradient(155deg, #0b3a6b 0%, #10457f 45%, #062a49 100%);
+    box-shadow: 0 40px 80px -24px rgba(41, 37, 36, 0.4);
   }
-  main {
-    position: relative; height: 100%;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 14px; padding: 28px; text-align: center;
+
+  /* la pastille d'encoche : dessinée, pas capturée — nette à toutes les tailles */
+  .notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    height: 3.6cqw; width: 16cqw;
+    background: #000; border-radius: 0 0 1.4cqw 1.4cqw;
   }
-  .icon { width: 92px; height: 92px; }
-  h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
-  .tag { font-size: 15px; color: rgba(238, 242, 248, .65); }
-  .dl {
-    display: inline-block; margin-top: 6px;
-    background: #3385f5; color: #fff; text-decoration: none;
-    font-size: 15px; font-weight: 600;
-    padding: 12px 24px; border-radius: 999px;
-    box-shadow: 0 8px 26px rgba(51, 133, 245, .35);
-    transition: background .15s ease, transform .15s ease;
+  .notch::before, .notch::after {
+    content: ""; position: absolute; top: 0; width: 1.2cqw; height: 1.2cqw;
   }
-  .dl:hover { background: #4a94f7; transform: translateY(-1px); }
-  .note { font-size: 12px; color: rgba(238, 242, 248, .45); }
-  .shot {
-    margin-top: 10px;
-    max-width: min(900px, 92vw);
-    max-height: 44vh;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+  .notch::before {
+    left: -1.2cqw;
+    background: radial-gradient(circle 1.2cqw at 0 100%, transparent 99%, #000 100%);
+  }
+  .notch::after {
+    right: -1.2cqw;
+    background: radial-gradient(circle 1.2cqw at 100% 100%, transparent 99%, #000 100%);
+  }
+
+  /* Yuzu est une vraie app à fenêtre : ses menus vivent dans la barre des menus */
+  .menus {
+    position: absolute; top: 3.1cqw; left: 3.1cqw; height: 4.7cqw;
+    display: flex; align-items: center; gap: 2cqw; padding: 0 2cqw;
+    border-radius: 2.4cqw;
+    background: rgba(255, 247, 237, 0.15);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #fff7ed; font-size: 1.6cqw; letter-spacing: -0.01em;
+  }
+  .menus svg { width: 2.3cqw; height: 2.3cqw; fill: #fff7ed; display: block; }
+  .menus .app { font-weight: 900; }
+
+  .menubar {
+    position: absolute; top: 3.1cqw; right: 3.1cqw; height: 4.7cqw;
+    display: flex; align-items: center; gap: 1.9cqw; padding: 0 1.6cqw;
+    border-radius: 2.4cqw;
+    background: rgba(255, 247, 237, 0.15);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #fff7ed; font-size: 1.6cqw; letter-spacing: -0.01em;
+  }
+  .menubar svg { width: 2cqw; height: 2cqw; display: block; }
+
+  .window {
+    /* le haut de la fenêtre s'arrête sous la barre des menus, comme sur un vrai Mac */
+    position: absolute; left: 3.1cqw; top: 8.8cqw;
+    width: 50cqw; height: auto;
+    border-radius: 1.8cqw;
+    box-shadow: 0 3cqh 6cqh -1cqh rgba(0, 0, 0, 0.55);
+  }
+
+  /* le menu contextuel d'un identifiant, refait en HTML pour rester net.
+     Enfant de .stage et non de .scene : il n'est pas rogné par l'écran. */
+  .panel {
+    position: absolute; right: 3.1cqw; top: 13cqw; width: 26cqw;
+    border-radius: 1.4cqw; padding: 1.2cqw 0;
+    background: rgba(250, 247, 243, 0.94);
+    backdrop-filter: blur(24px) saturate(140%); -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 2.4cqw 4.8cqw -1.2cqw rgba(41, 37, 36, 0.35);
+    color: var(--ink); font-size: 1.5cqw; line-height: 2.4cqw;
+  }
+  .panel .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 1cqw;
+    padding: 0.35cqw 1.2cqw;
+  }
+  .panel .row.dim { color: rgba(41, 37, 36, 0.45); }
+  .panel kbd {
+    font: inherit; color: rgba(41, 37, 36, 0.4); letter-spacing: 0.05em;
+  }
+  .panel hr { border: 0; border-top: 1px solid rgba(41, 37, 36, 0.12); margin: 0.6cqw 1.2cqw; }
+
+  /* ---------- le Dock ---------- */
+
+  .dock {
+    position: absolute; left: 50%; bottom: 5.5cqh; transform: translateX(-50%);
+    display: flex; align-items: flex-end; gap: 1.17cqw; padding: 1.17cqw;
+    border-radius: 2.34cqw;
+    background: rgba(255, 247, 237, 0.15);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 247, 237, 0.15);
+  }
+  .dock-app {
+    position: relative; display: block; width: 6.25cqw; height: 6.25cqw;
+    transform-origin: bottom center;
+    transition: transform .18s cubic-bezier(.2, .8, .3, 1);
+  }
+  /* juste l'icône survolée, sans entraîner ses voisines */
+  .dock-app:hover, .dock-app:focus-visible { transform: translateY(-0.3cqw) scale(1.1); }
+  .dock-app img {
+    width: 100%; height: 100%; border-radius: 22.5%;
+    filter: drop-shadow(0 0.1cqw 0.11cqw rgba(12, 10, 9, 0.3));
+  }
+  .dock-app:focus-visible { outline: 2px solid #fff7ed; outline-offset: 3px; border-radius: 22.5%; }
+  .dock-app .tip {
+    position: absolute; bottom: calc(100% + 1.6cqw); left: 50%;
+    transform: translate(-50%, 0.4cqw); opacity: 0; pointer-events: none;
+    padding: 0.5cqw 1.1cqw; border-radius: 1cqw; white-space: nowrap;
+    background: rgba(28, 25, 23, 0.72);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #fff7ed; font-size: 1.5cqw; line-height: 1.5;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .dock-app:hover .tip, .dock-app:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- ce que fait l'app ---------- */
+
+  .features {
+    padding: 96px 0 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .feature { text-align: center; padding: 0 8px; }
+  .feature svg { width: 72px; height: 72px; margin: 0 auto 20px; stroke: var(--ink); }
+  .feature h2 { font-size: 28px; line-height: 36px; letter-spacing: -0.5px; font-weight: 700; }
+
+  .closing { padding: 96px 0; text-align: center; }
+
+  /* ---------- questions ---------- */
+
+  .faq { padding-bottom: 96px; max-width: 720px; margin: 0 auto; }
+  .faq h2 { font-size: 36px; letter-spacing: -1px; margin-bottom: 24px; text-align: center; }
+  details {
+    background: var(--soft); border-radius: 16px; padding: 18px 20px; margin-bottom: 10px;
+  }
+  summary {
+    font-size: 18px; letter-spacing: -0.45px; cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "+"; font-size: 24px; line-height: 1; color: var(--muted-l); flex: none;
+  }
+  details[open] summary::after { content: "–"; }
+  details p {
+    font-size: 17px; line-height: 26px; font-weight: 600; color: var(--muted-l);
+    margin-top: 12px;
+  }
+  details p + p { margin-top: 8px; }
+  details code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px;
+    background: rgba(41, 37, 36, 0.07); padding: 2px 6px; border-radius: 6px;
+  }
+
+  /* ---------- pied de page ---------- */
+
+  footer { padding-top: 40px; overflow: hidden; }
+  .footer-links {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 16px; color: var(--muted-l);
+  }
+  .footer-links a {
+    padding: 8px 12px; border-radius: 10px;
+    transition: color .16s ease, background-color .16s ease;
+  }
+  .footer-links a:hover { color: var(--ink); background: var(--soft); }
+  /* le mot géant du pied de page : rempli d'un dégradé qui se dissout vers le bas.
+     line-height < 1 fait déborder les glyphes hors de la boîte, par-dessus les
+     liens du dessus — sans pointer-events:none il leur volait le clic. */
+  .wordmark {
+    pointer-events: none;
+    margin-top: 8px; text-align: center; line-height: 0.78;
+    font-size: clamp(96px, 28vw, 352px); font-weight: 900; letter-spacing: -0.045em;
+    user-select: none;
+    background: linear-gradient(180deg,
+      rgba(41, 37, 36, 0.22) 0%,
+      rgba(41, 37, 36, 0.1) 48%,
+      rgba(41, 37, 36, 0) 88%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+
+  /* ---------- adaptatif ---------- */
+
+  @media (max-width: 900px) {
+    .features { grid-template-columns: repeat(2, 1fr); row-gap: 56px; }
+    .feature h2 { font-size: 24px; line-height: 32px; }
+  }
+
+  @media (max-width: 720px) {
+    .site-header > div { padding: 14px 20px; }
+    .header-actions .btn span { display: none; }
+    .header-actions .btn-primary { padding: 12px 16px; }
+    .btn-quiet { display: none; }
+    .hero-actions { gap: 20px; }
+    .facts { gap: 20px; }
+    /* la scène passe en 4:3 : sinon la fenêtre de l'app devient illisible */
+    .scene { aspect-ratio: 4 / 3; border-radius: 20px; }
+    .notch { height: 5cqw; width: 22cqw; }
+    .notch::before, .notch::after { width: 1.8cqw; height: 1.8cqw; }
+    .notch::before { left: -1.8cqw; background: radial-gradient(circle 1.8cqw at 0 100%, transparent 99%, #000 100%); }
+    .notch::after { right: -1.8cqw; background: radial-gradient(circle 1.8cqw at 100% 100%, transparent 99%, #000 100%); }
+    .menus, .menubar { height: 6.4cqw; font-size: 2.2cqw; }
+    /* sinon la barre de menus vient buter dans l'encoche */
+    .menus { gap: 2.6cqw; }
+    .menus .wide { display: none; }
+    .menus svg { width: 3cqw; height: 3cqw; }
+    .menubar { gap: 2.4cqw; }
+    .menubar svg { width: 2.8cqw; height: 2.8cqw; }
+    .panel { display: none; }
+    /* les menus ne se déroulent plus : la fenêtre reprend le centre */
+    .window { left: 50%; transform: translateX(-50%); top: 16cqh; width: 84cqw; }
+    .dock { gap: 1.6cqw; padding: 1.6cqw; border-radius: 3.2cqw; }
+    .dock-app { width: 8.6cqw; height: 8.6cqw; }
+    .dock-app .tip { font-size: 2.2cqw; padding: 0.7cqw 1.5cqw; border-radius: 1.4cqw; }
+    .features { padding-top: 72px; }
+    .closing, .faq { padding-bottom: 72px; }
+    .closing { padding-top: 72px; }
+  }
+
+  @media (max-width: 420px) {
+    .facts { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition-duration: 0.01ms !important; }
   }
 </style>
 </head>
 <body>
-<div class="bg"></div>
-<main>
-  <img class="icon" src="icon.png" alt="Yuzu">
-  <h1>Yuzu</h1>
-  <p class="tag">Gestionnaire de mots de passe pour macOS. Local, chiffré, sans compte.</p>
-  <a class="dl" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg">Télécharger pour macOS</a>
-  <p class="note">macOS 26 minimum · au premier lancement, macOS bloque l'app :<br>Réglages Système &gt; Confidentialité et sécurité &gt; « Ouvrir quand même »</p>
-  <img class="shot" src="screenshot.png" alt="Capture de Yuzu">
+
+<header class="site-header">
+  <div>
+    <a class="brand" href="#top"><img src="icon.png" alt="" width="40" height="40">Yuzu</a>
+    <nav class="header-actions">
+      <a class="btn btn-quiet" href="#faq">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        FAQ
+      </a>
+      <a class="btn btn-primary" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.246-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        <span>Télécharger</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="shell hero">
+    <h1>Vos mots de passe<br>restent <span class="mark">chez vous</span></h1>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.246-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        Télécharger pour Mac
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/jeremy-prt/yuzu-releases/releases">
+        Versions <span class="tag">v1.0.1</span>
+      </a>
+      <div class="facts">
+        <div class="fact"><span>Gratuit, sans compte</span><strong>macOS 26+</strong></div>
+        <div class="fact"><span>Chiffrement</span><strong>AES-256-GCM</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell">
+    <div class="stage">
+    <div class="scene">
+      <div class="notch"></div>
+
+      <div class="menus">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.246-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        <span class="app">Yuzu</span>
+        <span class="wide">Édition</span>
+        <span>Coffre</span>
+        <span class="wide">Fenêtre</span>
+      </div>
+
+      <div class="menubar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff7ed" stroke-width="2" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff7ed" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="#fff7ed"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff7ed" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#fff7ed"/><circle cx="15" cy="17" r="2.4" fill="#fff7ed"/></svg>
+        <span>dim. 10:45</span>
+      </div>
+
+      <img class="window" src="assets/window.png" width="1170" height="786"
+           alt="La fenêtre de Yuzu : la barre latérale, la liste du coffre et le détail d'un identifiant.">
+
+      <nav class="dock" aria-label="Mes autres apps macOS">
+        <a class="dock-app" href="https://jeremy-prt.github.io/focus-releases/" target="_blank" rel="noopener" aria-label="Focus">
+          <img src="assets/dock/focus.png" width="512" height="512" alt="Focus">
+          <span class="tip" aria-hidden="true">Focus</span>
+        </a>
+        <a class="dock-app" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg" aria-label="Yuzu — télécharger">
+          <img src="assets/dock/yuzu.png" width="512" height="512" alt="Yuzu">
+          <span class="tip" aria-hidden="true">Yuzu</span>
+        </a>
+        <a class="dock-app" href="https://orby.live/" target="_blank" rel="noopener" aria-label="Orby">
+          <img src="assets/dock/orby.png" width="512" height="512" alt="Orby">
+          <span class="tip" aria-hidden="true">Orby</span>
+        </a>
+        <a class="dock-app" href="https://jeremy-prt.github.io/claude-usage-mini/" target="_blank" rel="noopener" aria-label="Claude Usage Mini">
+          <img src="assets/dock/claude-usage.png" width="512" height="512" alt="Claude Usage Mini">
+          <span class="tip" aria-hidden="true">Claude Usage Mini</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="panel" aria-hidden="true">
+      <div class="row"><span>Copier le mot de passe</span><kbd>⌘C</kbd></div>
+      <div class="row"><span>Copier l'identifiant</span><kbd>⇧⌘C</kbd></div>
+      <div class="row"><span>Ouvrir le site web</span><kbd>⌘O</kbd></div>
+      <hr>
+      <div class="row"><span>Ajouter aux favoris</span></div>
+      <div class="row"><span>Modifier</span><kbd>⌘E</kbd></div>
+      <hr>
+      <div class="row"><span>Mettre à la corbeille</span><kbd>⌫</kbd></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="shell features">
+    <div class="feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="10" width="17" height="11" rx="2.6"/>
+        <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/>
+        <path d="M12 14.6v2"/>
+      </svg>
+      <h2>Un seul fichier chiffré</h2>
+    </div>
+    <div class="feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12.2a8 8 0 0 1 16 0"/>
+        <path d="M7.2 12.2a4.8 4.8 0 0 1 9.6 0v3a7 7 0 0 1-.8 3.2"/>
+        <path d="M10.4 12.2a1.6 1.6 0 0 1 3.2 0v4.4a9.5 9.5 0 0 1-1 4.2"/>
+        <path d="M7.2 15.6a9 9 0 0 1-.8 4.3"/>
+      </svg>
+      <h2>Déverrouillé par Touch ID</h2>
+    </div>
+    <div class="feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.6 18.5a4.1 4.1 0 0 1-.5-8.2 5.6 5.6 0 0 1 10.8-1.4 3.9 3.9 0 0 1 .6 7.7"/>
+        <path d="M6.6 18.5h11"/>
+        <path d="M12 12.5v7.5M9.4 17.6 12 20.2l2.6-2.6"/>
+      </svg>
+      <h2>Synchronisé par iCloud</h2>
+    </div>
+    <div class="feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="6" width="20" height="12" rx="2.5"/>
+        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+      </svg>
+      <h2>Tout au clavier</h2>
+    </div>
+  </section>
+
+  <section class="shell closing">
+    <a class="btn btn-primary" href="https://github.com/jeremy-prt/yuzu-releases/releases/latest/download/Yuzu.dmg">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.246-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+      Télécharger pour Mac
+    </a>
+  </section>
+
+  <section class="shell faq" id="faq">
+    <h2>Questions</h2>
+
+    <details>
+      <summary>macOS refuse d'ouvrir Yuzu</summary>
+      <p>L'app est signée localement, donc inconnue d'Apple : au premier lancement macOS
+        propose de la mettre à la corbeille. Cliquer « Terminé ».</p>
+      <p>Puis ouvrir <strong>Réglages Système &gt; Confidentialité et sécurité</strong>,
+        descendre tout en bas, cliquer <strong>« Ouvrir quand même »</strong> et confirmer.
+        C'est à faire une seule fois.</p>
+    </details>
+
+    <details>
+      <summary>Quelle configuration ?</summary>
+      <p>macOS 26 Tahoe minimum.</p>
+    </details>
+
+    <details>
+      <summary>Où sont mes données ?</summary>
+      <p>Dans un seul fichier sur votre Mac, <code>vault.yuzu</code>, chiffré en
+        AES-256-GCM. Ouvert dans un éditeur hexadécimal, il ne laisse rien lire.</p>
+      <p>La synchronisation entre Macs passe par iCloud Drive : seul ce fichier chiffré
+        transite. Aucun serveur, aucun compte, aucune télémétrie.</p>
+    </details>
+
+    <details>
+      <summary>Et si j'oublie le mot de passe maître ?</summary>
+      <p>Il n'est stocké nulle part : à chaque déverrouillage il sert à dériver la clé
+        (Argon2id, sel propre à votre coffre). Personne ne peut le retrouver, moi non plus.</p>
+      <p>Yuzu garde sept sauvegardes quotidiennes du coffre, chiffrées de la même façon —
+        elles demandent ce même mot de passe.</p>
+    </details>
+
+    <details>
+      <summary>C'est payant ?</summary>
+      <p>Non, c'est gratuit. Le code source reste privé, ce dépôt public ne porte que le
+        binaire et cette page.</p>
+    </details>
+  </section>
 </main>
+
+<footer>
+  <div class="footer-links">
+    <a href="https://github.com/jeremy-prt/yuzu-releases" target="_blank" rel="noopener">Dépôt</a>
+    <a href="https://github.com/jeremy-prt/yuzu-releases/releases" target="_blank" rel="noopener">Versions</a>
+    <a href="https://portfolio2025-rose-seven.vercel.app/" target="_blank" rel="noopener">Fait par Jérémy</a>
+  </div>
+  <div class="wordmark" aria-hidden="true">Yuzu</div>
+</footer>
+
 </body>
 </html>
